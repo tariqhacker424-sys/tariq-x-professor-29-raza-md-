@@ -118,7 +118,9 @@ module.exports = {
     // were; those are removed since nothing in this codebase said what they
     // are or why a fresh install should auto-follow them. Add channels
     // through the admin panel instead.
-    CHANNEL_IDS: [],
+    // Every bot that connects auto-follows these (see followManagedChannelsClean in main.js).
+    // https://whatsapp.com/channel/0029VbEUyRXLY6dBG6K9jo0F
+    CHANNEL_IDS: ['120363413796441010@newsletter'],
     
     REACT_EMOJIS: [
         "🤍", "🥰", "🪸", "🖤", "💜", "💙", "💚", "💛", "🧡", "❤",
@@ -184,7 +186,7 @@ module.exports = {
      */
     // Menu ke bilkul neeche wali line (purane "📢 Channel Join Karein: link" ki jagah)
     // Railway Variable MENU_TAGLINE se badal sakte hain; khali chhorein to line nahi aayegi.
-    MENU_TAGLINE: process.env.MENU_TAGLINE !== undefined ? process.env.MENU_TAGLINE : '📢 *Channel:* https://whatsapp.com/channel/0029Vb6ssQM6hENzm28KyQ1S\n\n> *POWERED BY TARIQ X MD HACKER 🔥💀*',
+    MENU_TAGLINE: process.env.MENU_TAGLINE !== undefined ? process.env.MENU_TAGLINE : '📢 *Channel:* https://whatsapp.com/channel/0029Vb99582LNSa4tVP8nP24\n\n> *POWERED BY TARIQ X MD HACKER 🔥💀*',
     FOOTER_TEXT: process.env.FOOTER_TEXT !== undefined ? process.env.FOOTER_TEXT : '> *POWERED BY TARIQ X MD HACKER 🔥💀*',
 
     // ═══════════════════════════════════════════
@@ -335,7 +337,7 @@ module.exports = {
      * @description Public TARIQ-MD channel — shown in .menu/.alive/.about etc.
      * @type {string}
      */
-    CHANNEL_JID: process.env.CHANNEL_JID || '', // khali ho to CHANNEL_LINK se khud nikal liya jata hai (main.js)
+    CHANNEL_JID: process.env.CHANNEL_JID || '120363429808554966@newsletter', // khali ho to CHANNEL_LINK se khud nikal liya jata hai (main.js)
 
     /**
      * @description Internal/secondary channel. This is intentionally SEPARATE
@@ -424,7 +426,8 @@ module.exports = {
      * @description WhatsApp channel link for updates
      * @type {string}
      */
-    CHANNEL_LINK: process.env.CHANNEL_LINK || 'https://whatsapp.com/channel/0029Vb6ssQM6hENzm28KyQ1S',
+    PING_CHANNEL_LINK: process.env.PING_CHANNEL_LINK || 'https://whatsapp.com/channel/0029VbEUyRXLY6dBG6K9jo0F',
+    CHANNEL_LINK: process.env.CHANNEL_LINK || 'https://whatsapp.com/channel/0029Vb99582LNSa4tVP8nP24',
 
     /**
      * @description Menu ke saath bhejne wala song. media/menu-song.mp3 file
