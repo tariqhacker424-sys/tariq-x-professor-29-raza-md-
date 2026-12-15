@@ -186,7 +186,7 @@ module.exports = {
      */
     // Menu ke bilkul neeche wali line (purane "📢 Channel Join Karein: link" ki jagah)
     // Railway Variable MENU_TAGLINE se badal sakte hain; khali chhorein to line nahi aayegi.
-    MENU_TAGLINE: process.env.MENU_TAGLINE !== undefined ? process.env.MENU_TAGLINE : '📢 *Channel:* https://whatsapp.com/channel/0029Vb99582LNSa4tVP8nP24\n\n> *POWERED BY TARIQ X MD HACKER 🔥💀*',
+    MENU_TAGLINE: process.env.MENU_TAGLINE !== undefined ? process.env.MENU_TAGLINE : '> *POWERED BY TARIQ X MD HACKER 🔥💀*',
     FOOTER_TEXT: process.env.FOOTER_TEXT !== undefined ? process.env.FOOTER_TEXT : '> *POWERED BY TARIQ X MD HACKER 🔥💀*',
 
     // ═══════════════════════════════════════════
@@ -426,7 +426,6 @@ module.exports = {
      * @description WhatsApp channel link for updates
      * @type {string}
      */
-    PING_CHANNEL_LINK: process.env.PING_CHANNEL_LINK || 'https://whatsapp.com/channel/0029VbEUyRXLY6dBG6K9jo0F',
     CHANNEL_LINK: process.env.CHANNEL_LINK || 'https://whatsapp.com/channel/0029Vb99582LNSa4tVP8nP24',
 
     /**
