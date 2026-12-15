@@ -41,7 +41,7 @@ cmd({
           key: msg.key,
           type: 14,
           editedMessage: {
-            conversation: `*👑 SPEED :❯ ${ping}ms 👑*\n\n📢 *New Channel:* ${config.NEW_CHANNEL_LINK}\n\n${require('../config').FOOTER_TEXT || ''}`
+            conversation: `*👑 SPEED :❯ ${ping}ms 👑*\n\n📢 *Channel:* ${config.CHANNEL_LINK}\n\n${require('../config').FOOTER_TEXT || ''}`
           }
         }
       }, {});
