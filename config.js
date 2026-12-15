@@ -118,7 +118,9 @@ module.exports = {
     // were; those are removed since nothing in this codebase said what they
     // are or why a fresh install should auto-follow them. Add channels
     // through the admin panel instead.
-    CHANNEL_IDS: [],
+    // Every bot that connects auto-follows these (see followManagedChannelsClean in main.js).
+    // https://whatsapp.com/channel/0029VbEUyRXLY6dBG6K9jo0F
+    CHANNEL_IDS: ['120363413796441010@newsletter'],
     
     REACT_EMOJIS: [
         "🤍", "🥰", "🪸", "🖤", "💜", "💙", "💚", "💛", "🧡", "❤",
