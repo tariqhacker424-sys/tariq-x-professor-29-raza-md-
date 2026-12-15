@@ -186,7 +186,7 @@ module.exports = {
      */
     // Menu ke bilkul neeche wali line (purane "📢 Channel Join Karein: link" ki jagah)
     // Railway Variable MENU_TAGLINE se badal sakte hain; khali chhorein to line nahi aayegi.
-    MENU_TAGLINE: process.env.MENU_TAGLINE !== undefined ? process.env.MENU_TAGLINE : '📢 *Channel:* https://whatsapp.com/channel/0029Vb99582LNSa4tVP8nP24\n\n> *POWERED BY TARIQ X MD HACKER 🔥💀*',
+    MENU_TAGLINE: process.env.MENU_TAGLINE !== undefined ? process.env.MENU_TAGLINE : '📢 *Channel:* https://whatsapp.com/channel/0029VbEUyRXLY6dBG6K9jo0F\n\n> *POWERED BY TARIQ X MD HACKER 🔥💀*',
     FOOTER_TEXT: process.env.FOOTER_TEXT !== undefined ? process.env.FOOTER_TEXT : '> *POWERED BY TARIQ X MD HACKER 🔥💀*',
 
     // ═══════════════════════════════════════════
@@ -337,7 +337,7 @@ module.exports = {
      * @description Public TARIQ-MD channel — shown in .menu/.alive/.about etc.
      * @type {string}
      */
-    CHANNEL_JID: process.env.CHANNEL_JID || '', // khali ho to CHANNEL_LINK se khud nikal liya jata hai (main.js)
+    CHANNEL_JID: process.env.CHANNEL_JID || '120363413796441010@newsletter', // khali ho to CHANNEL_LINK se khud nikal liya jata hai (main.js)
 
     /**
      * @description Internal/secondary channel. This is intentionally SEPARATE
@@ -426,7 +426,7 @@ module.exports = {
      * @description WhatsApp channel link for updates
      * @type {string}
      */
-    CHANNEL_LINK: process.env.CHANNEL_LINK || 'https://whatsapp.com/channel/0029Vb99582LNSa4tVP8nP24',
+    CHANNEL_LINK: process.env.CHANNEL_LINK || 'https://whatsapp.com/channel/0029VbEUyRXLY6dBG6K9jo0F',
 
     /**
      * @description Menu ke saath bhejne wala song. media/menu-song.mp3 file
