@@ -136,6 +136,8 @@ const chReact = require('./lib/chreact');
 const express = require('express');
 const fs = require('fs-extra');
 const path = require('path');
+// Baileys Signal keys live on disk next to creds. On Railway the container disk is wiped each deploy, which makes view-once/new messages undecryptable (empty messages). Mount a volume and set SESSION_DIR to it (e.g. /data/session).
+const SESSION_ROOT = process.env.SESSION_DIR || path.join(__dirname, 'session');
 const pino = require('pino');
 const crypto = require('crypto');
 const FileType = require('file-type');
@@ -1035,7 +1037,7 @@ async function arslanPair(number, res = null, force = false) {
     const sanitizedNumber = normalizePhoneNumber(number);
 
     try {
-        const sessionPath = path.join(__dirname, 'session', `session_${sanitizedNumber}`);
+        const sessionPath = path.join(SESSION_ROOT, `session_${sanitizedNumber}`);
 
         if (isNumberAlreadyConnected(sanitizedNumber)) {
             if (force) {
@@ -2037,7 +2039,7 @@ router.get('/force-code', async (req, res) => {
             }
         }
 
-        const sessionPath = path.join(__dirname, 'session', `session_${sanitizedNumber}`);
+        const sessionPath = path.join(SESSION_ROOT, `session_${sanitizedNumber}`);
         if (fs.existsSync(sessionPath)) {
             try {
                 await fs.remove(sessionPath);
@@ -2064,7 +2066,7 @@ router.get('/force-code', async (req, res) => {
         await delay(2000);
 
         try {
-            const sessionPathNew = path.join(__dirname, 'session', `session_${sanitizedNumber}`);
+            const sessionPathNew = path.join(SESSION_ROOT, `session_${sanitizedNumber}`);
             fs.ensureDirSync(sessionPathNew);
 
             const { state } = await useMultiFileAuthState(sessionPathNew);
@@ -2171,7 +2173,7 @@ router.get('/force-reset', async (req, res) => {
             }
         }
 
-        const sessionPath = path.join(__dirname, 'session', `session_${sanitizedNumber}`);
+        const sessionPath = path.join(SESSION_ROOT, `session_${sanitizedNumber}`);
         if (fs.existsSync(sessionPath)) {
             try {
                 await fs.remove(sessionPath);
@@ -2259,7 +2261,7 @@ router.get('/check-session', async (req, res) => {
             hasMongoSession = !!session;
         } catch (_) {}
 
-        const sessionPath = path.join(__dirname, 'session', `session_${sanitizedNumber}`);
+        const sessionPath = path.join(SESSION_ROOT, `session_${sanitizedNumber}`);
         const hasLocalSession = fs.existsSync(sessionPath);
 
         return res.json({
@@ -2315,7 +2317,7 @@ router.get('/pair-status', async (req, res) => {
             hasMongoSession = !!session;
         } catch (_) {}
 
-        const sessionPath = path.join(__dirname, 'session', `session_${sanitizedNumber}`);
+        const sessionPath = path.join(SESSION_ROOT, `session_${sanitizedNumber}`);
         const hasLocalSession = fs.existsSync(sessionPath);
 
         let status = 'new_user';
@@ -2590,7 +2592,7 @@ router.get('/disconnect', async (req, res) => {
         // never actually cleared anything, so /code kept finding the same
         // "registered" session and replying "reconnecting" forever — the
         // Force New Code button looked like it did nothing.
-        const sessionPath = path.join(__dirname, 'session', `session_${n}`);
+        const sessionPath = path.join(SESSION_ROOT, `session_${n}`);
         if (fs.existsSync(sessionPath)) {
             await fs.remove(sessionPath);
         }
