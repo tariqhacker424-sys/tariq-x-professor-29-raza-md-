@@ -53,6 +53,18 @@ async (conn, mek, m, { from, isCreator, reply }) => {
                 if (conn.store && qid) original = await conn.store.loadMessage(from, qid)
             } catch (e) {}
             const fromStore = original ? pickMedia(original.message) : null
+            try {
+                const keysOf = (x) => x ? Object.keys(x).join(',') : 'none'
+                const inner = original ? unwrap(original.message) : null
+                const mm = fromStore && fromStore.media
+                console.log('[VV] quotedId=' + qid +
+                    ' | quoted keys=' + keysOf(quotedMsg) +
+                    ' | store=' + (conn.store ? 'yes' : 'NO') +
+                    ' | original found=' + (original ? 'yes' : 'no') +
+                    ' | original keys=' + keysOf(original && original.message) +
+                    ' | inner keys=' + keysOf(inner) +
+                    ' | media url=' + !!(mm && mm.url) + ' directPath=' + !!(mm && mm.directPath) + ' mediaKey=' + !!(mm && mm.mediaKey))
+            } catch (e) {}
             if (downloadable(fromStore)) found = fromStore
         }
 
