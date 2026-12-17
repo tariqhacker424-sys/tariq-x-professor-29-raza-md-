@@ -26,31 +26,54 @@ async (conn, mek, m, { from, isCreator, reply }) => {
             )
         }
 
-        // Original quoted message ka data nikalna
-        let msg = m.quoted.message
-        if (!msg) return reply("*❌ Quoted message ka data nahi mila.*")
+        // Quoted data (already unwrapped by lib/msg.js)
+        const quotedMsg = m.quoted.message
+        if (!quotedMsg) return reply("*❌ Quoted message ka data nahi mila.*")
 
-        // 🔥 VIEW ONCE FIX: Alag alag types ke view once messages ko handle karna
-        let viewOnceMsg = 
-            msg.viewOnceMessageV2?.message || 
-            msg.viewOnceMessage?.message || 
-            msg.viewOnceMessageV2Extension?.message || 
-            msg
+        const MEDIA = ["imageMessage", "videoMessage", "audioMessage"]
+        const unwrap = (msg) => msg?.viewOnceMessageV2?.message ||
+            msg?.viewOnceMessageV2Extension?.message ||
+            msg?.viewOnceMessage?.message || msg
+        const pickMedia = (msg) => {
+            const inner = unwrap(msg)
+            const t = MEDIA.find(k => inner && inner[k])
+            return t ? { type: t, media: inner[t] } : null
+        }
+        const downloadable = (x) => x && x.media && (x.media.url || x.media.directPath) && x.media.mediaKey
 
-        // Media ki type check karna (image, video, ya audio)
-        const type = require('@whiskeysockets/baileys').getContentType(viewOnceMsg) || Object.keys(viewOnceMsg)[0]
-        
-        if (type !== "imageMessage" && type !== "videoMessage" && type !== "audioMessage") {
-            return reply("*❌ YEH VIEW ONCE MEDIA SUPPORT NAHI KARTA 🥺 (Sirf Image/Video/Audio support hai)*")
+        // WhatsApp strips url/directPath from the copy of a view-once message
+        // that is attached to a reply, so the quoted copy often cannot be
+        // downloaded. Prefer it when it is usable, else use the original
+        // message the bot stored when it first arrived.
+        let found = pickMedia(quotedMsg)
+        if (!downloadable(found)) {
+            const qid = m.quoted.id || m.quoted.stanzaId
+            let original = null
+            try {
+                if (conn.store && qid) original = await conn.store.loadMessage(from, qid)
+            } catch (e) {}
+            const fromStore = original ? pickMedia(original.message) : null
+            if (downloadable(fromStore)) found = fromStore
         }
 
-        // Media message ka actual data (keys, url waghera)
-        let mediaMessage = viewOnceMsg[type]
-        
-        // Baileys ke native function se stream download karna (sab se safe tareeqa)
-        let streamType = type.replace('Message', '') // 'imageMessage' ban jayega 'image'
+        if (!found) {
+            return reply("*❌ YEH VIEW ONCE MEDIA SUPPORT NAHI KARTA 🥺 (Sirf Image/Video/Audio support hai)*")
+        }
+        if (!downloadable(found)) {
+            return reply(
+                "*❌ Is view once ka media bot ko nahi mila 🥺*\n\n" +
+                "Bot ne yeh message aane ke waqt nahi dekha, ya WhatsApp ne media hata diya. " +
+                "Bot online ho tab aaya hua view once hi khul sakta hai."
+            )
+        }
+
+        const type = found.type
+        const mediaMessage = found.media
+
+        // Baileys ke native function se stream download karna
+        let streamType = type.replace('Message', '') // 'imageMessage' -> 'image'
         const stream = await downloadContentFromMessage(mediaMessage, streamType)
-        
+
         // Stream ko buffer mein convert karna
         let buffer = Buffer.from([])
         for await (const chunk of stream) {
