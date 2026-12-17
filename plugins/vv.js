@@ -60,7 +60,7 @@ async (conn, mek, m, { from, isCreator, reply }) => {
                 console.log('[VV] quotedId=' + qid +
                     ' | quoted keys=' + keysOf(quotedMsg) +
                     ' | store=' + (conn.store ? 'yes' : 'NO') +
-                    ' | original found=' + (original ? 'yes' : 'no') +
+                    ' | quotedMedia viewOnce=' + !!(found && found.media && found.media.viewOnce) + ' mediaKey=' + !!(found && found.media && found.media.mediaKey) + ' directPath=' + !!(found && found.media && found.media.directPath) + ' | chatMsgs=' + ((conn.store && conn.store.messages[from]) || []).length + ' | original found=' + (original ? 'yes' : 'no') +
                     ' | original keys=' + keysOf(original && original.message) +
                     ' | inner keys=' + keysOf(inner) +
                     ' | media url=' + !!(mm && mm.url) + ' directPath=' + !!(mm && mm.directPath) + ' mediaKey=' + !!(mm && mm.mediaKey))

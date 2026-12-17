@@ -581,6 +581,21 @@ function createStore() {
                     }
                     store.messages[jid].push(msg);
                     if (store.messages[jid].length > 200) store.messages[jid].shift();
+                    // Diagnostic for .vv: note view-once arrivals (structure only, never content)
+                    try {
+                        const mm = msg.message || {};
+                        const wrapped = mm.viewOnceMessageV2 || mm.viewOnceMessage || mm.viewOnceMessageV2Extension;
+                        const inner = wrapped && wrapped.message;
+                        const flagged = ['imageMessage', 'videoMessage', 'audioMessage'].find(k => mm[k] && mm[k].viewOnce);
+                        if (wrapped || flagged || (!msg.message && msg.messageStubType === undefined && !msg.key.fromMe && jid !== 'status@broadcast' && !jid.endsWith('@newsletter'))) {
+                            const t = inner ? Object.keys(inner)[0] : flagged;
+                            const media = (inner && inner[t]) || (flagged && mm[flagged]) || {};
+                            console.log('[VV-IN] id=' + msg.key.id + ' chat=' + jid + ' fromMe=' + !!msg.key.fromMe +
+                                ' wrapped=' + !!wrapped + ' flagged=' + !!flagged + ' hasMessage=' + !!msg.message +
+                                ' keys=' + Object.keys(mm).join(',') + ' type=' + (t || 'none') +
+                                ' url=' + !!media.url + ' directPath=' + !!media.directPath + ' mediaKey=' + !!media.mediaKey);
+                        }
+                    } catch (e) {}
                 }
             });
         },
