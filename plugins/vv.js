@@ -72,11 +72,9 @@ async (conn, mek, m, { from, isCreator, reply }) => {
             return reply("*❌ YEH VIEW ONCE MEDIA SUPPORT NAHI KARTA 🥺 (Sirf Image/Video/Audio support hai)*")
         }
         if (!downloadable(found)) {
-            return reply(
-                "*❌ Is view once ka media bot ko nahi mila 🥺*\n\n" +
-                "Bot ne yeh message aane ke waqt nahi dekha, ya WhatsApp ne media hata diya. " +
-                "Bot online ho tab aaya hua view once hi khul sakta hai."
-            )
+            // WhatsApp never delivers view-once media to linked devices, so there is
+            // nothing to open. Stay silent instead of sending an error message.
+            return
         }
 
         const type = found.type
