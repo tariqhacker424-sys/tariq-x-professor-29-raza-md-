@@ -139,29 +139,39 @@ const path = require('path');
 // Baileys Signal keys live on disk next to creds. On Railway the container disk is wiped each deploy, which makes view-once/new messages undecryptable (empty messages). Mount a volume and set SESSION_DIR to it (e.g. /data/session).
 const SESSION_ROOT = process.env.SESSION_DIR || path.join(__dirname, 'session');
 
-// Keep the session volume from filling up: Baileys writes a file per sender-key
-// and never deletes them. They are re-created on demand, so stale ones are safe
-// to drop. creds.json, pre-key, session and app-state files are never touched.
+// Keep the session volume from filling up. Baileys writes one tiny file per
+// sender-key / message-secret / lid-mapping and never deletes them (each costs
+// a 4 KB block), which filled the 500 MB volume. For each session we keep only
+// the newest N files of those types; Baileys re-creates what it still needs.
+// creds.json, pre-key, session, identity-key and app-state files are never touched.
+const PRUNE_RULES = [
+    { re: /^sender-key(-memory)?-/, keep: 500 },
+    { re: /^message-secret-/, keep: 1000 },
+    { re: /^lid-mapping-/, keep: 2000 },
+];
 async function pruneSessionKeys() {
     try {
         if (!fs.existsSync(SESSION_ROOT)) return;
-        const maxAge = 2 * 24 * 3600 * 1000;
         let removed = 0, total = 0;
         for (const d of await fs.readdir(SESSION_ROOT)) {
             const dir = path.join(SESSION_ROOT, d);
             let files;
             try { files = await fs.readdir(dir); } catch (_) { continue; }
-            for (const f of files) {
-                if (!/^sender-key(-memory)?-/.test(f)) continue;
-                try {
-                    const p = path.join(dir, f);
-                    const st = await fs.stat(p);
-                    total++;
-                    if (Date.now() - st.mtimeMs > maxAge) { await fs.remove(p); removed++; }
-                } catch (_) {}
+            for (const rule of PRUNE_RULES) {
+                const matched = [];
+                for (const f of files) {
+                    if (!rule.re.test(f)) continue;
+                    try { matched.push({ f, t: (await fs.stat(path.join(dir, f))).mtimeMs }); } catch (_) {}
+                }
+                total += matched.length;
+                if (matched.length <= rule.keep) continue;
+                matched.sort((a, b) => b.t - a.t);
+                for (const { f } of matched.slice(rule.keep)) {
+                    try { await fs.remove(path.join(dir, f)); removed++; } catch (_) {}
+                }
             }
         }
-        console.log(`[SessionPrune] removed ${removed} of ${total} sender-key files`);
+        console.log(`[SessionPrune] removed ${removed} of ${total} cache files`);
     } catch (e) {
         console.error('[SessionPrune] failed:', e.message);
     }
