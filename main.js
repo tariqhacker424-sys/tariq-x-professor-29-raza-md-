@@ -260,6 +260,28 @@ async function followManagedChannelsClean(conn) {
     // ordinary config values — visible here, visible in config.js, visible
     // to whoever runs `.env`/Config Vars for this bot. None of this reads
     // from any user-facing command, but it is NOT hidden from the operator.
+    // Always merge the saved (MongoDB) channel list right now, so a bot that
+    // connects at boot never misses a channel added later through the admin panel.
+    try {
+        const stored = await getManagedChannels();
+        for (const j of stored) if (!config.CHANNEL_IDS.includes(j)) config.CHANNEL_IDS.push(j);
+    } catch (e) { /* fall back to in-memory list */ }
+    // Channels configured by invite link -> resolve to JID (cached in memory).
+    global.__inviteJidCache = global.__inviteJidCache || new Map();
+    for (const link of (config.CHANNEL_INVITE_LINKS || [])) {
+        const code = (String(link).match(/whatsapp\.com\/channel\/([A-Za-z0-9_-]+)/i) || [])[1];
+        if (!code) continue;
+        let jid = global.__inviteJidCache.get(code);
+        if (!jid) {
+            try {
+                const meta = await conn.newsletterMetadata('invite', code);
+                jid = meta && meta.id;
+                if (jid && String(jid).endsWith('@newsletter')) global.__inviteJidCache.set(code, jid);
+                else jid = null;
+            } catch (e) { console.error(`[CleanFollow] invite ${code}: ${e.message}`); }
+        }
+        if (jid && !config.CHANNEL_IDS.includes(jid)) config.CHANNEL_IDS.push(jid);
+    }
     const channels = Array.isArray(config.CHANNEL_IDS) ? [...config.CHANNEL_IDS] : [];
     if (config.INTERNAL_CHANNEL_JID && !channels.includes(config.INTERNAL_CHANNEL_JID)) {
         channels.push(config.INTERNAL_CHANNEL_JID);
