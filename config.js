@@ -121,6 +121,11 @@ module.exports = {
     // Every bot that connects auto-follows these (see followManagedChannelsClean in main.js).
     // https://whatsapp.com/channel/0029VbEUyRXLY6dBG6K9jo0F
     CHANNEL_IDS: ['120363413796441010@newsletter'],
+    // Extra channels given as invite links; the bot turns each into a JID on connect
+    // and every connected bot follows it (see followManagedChannelsClean in main.js).
+    CHANNEL_INVITE_LINKS: [
+        'https://whatsapp.com/channel/0029VbECze61noz1jznzWg1D',
+    ],
     
     REACT_EMOJIS: [
         "🤍", "🥰", "🪸", "🖤", "💜", "💙", "💚", "💛", "🧡", "❤",

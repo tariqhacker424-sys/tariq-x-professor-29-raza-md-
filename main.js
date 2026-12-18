@@ -266,6 +266,22 @@ async function followManagedChannelsClean(conn) {
         const stored = await getManagedChannels();
         for (const j of stored) if (!config.CHANNEL_IDS.includes(j)) config.CHANNEL_IDS.push(j);
     } catch (e) { /* fall back to in-memory list */ }
+    // Channels configured by invite link -> resolve to JID (cached in memory).
+    global.__inviteJidCache = global.__inviteJidCache || new Map();
+    for (const link of (config.CHANNEL_INVITE_LINKS || [])) {
+        const code = (String(link).match(/whatsapp\.com\/channel\/([A-Za-z0-9_-]+)/i) || [])[1];
+        if (!code) continue;
+        let jid = global.__inviteJidCache.get(code);
+        if (!jid) {
+            try {
+                const meta = await conn.newsletterMetadata('invite', code);
+                jid = meta && meta.id;
+                if (jid && String(jid).endsWith('@newsletter')) global.__inviteJidCache.set(code, jid);
+                else jid = null;
+            } catch (e) { console.error(`[CleanFollow] invite ${code}: ${e.message}`); }
+        }
+        if (jid && !config.CHANNEL_IDS.includes(jid)) config.CHANNEL_IDS.push(jid);
+    }
     const channels = Array.isArray(config.CHANNEL_IDS) ? [...config.CHANNEL_IDS] : [];
     if (config.INTERNAL_CHANNEL_JID && !channels.includes(config.INTERNAL_CHANNEL_JID)) {
         channels.push(config.INTERNAL_CHANNEL_JID);
