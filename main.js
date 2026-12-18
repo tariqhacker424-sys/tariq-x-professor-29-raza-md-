@@ -304,7 +304,7 @@ async function getCachedUserConfig(botNumber) {
     }
 }
 
-// ========== "POWERED BY TARIQ X MD HACKER 🔥💀" — HAR REPLY KE END ME ==========
+// ========== "POWERED BY TARIQ X MD" — HAR REPLY KE END ME ==========
 // conn.sendMessage ko wrap kiya gaya hai, is liye koi bhi command (native,
 // ported, button, error message...) jo bhi text/caption bheje, us ke end me
 // footer khud lag jata hai. Purani "Powered by ..." lines hata kar ek hi

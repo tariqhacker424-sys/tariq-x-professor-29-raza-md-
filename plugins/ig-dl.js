@@ -36,7 +36,7 @@ cmd({
                 caption: `‎*_ɪɴsᴛᴀɢʀᴀᴍ ᴅᴏᴡɴʟᴏᴀᴅᴇʀ_*
 
 ‎╔ஜ۩▒█ *TARIQ-MD* █▒۩ஜ╗
-‎*|* POWERED BY *TARIQ X MD HACKER 🔥💀* 
+‎*|* POWERED BY *TARIQ X MD* 
 ‎*╰━━━━━━━━━━━━━━━━━━⊷*
 ‎`
             }, { quoted: fakevCard });
@@ -93,7 +93,7 @@ cmd({
       caption: `*_ɪɴsᴛᴀɢʀᴀᴍ ᴅᴏᴡɴʟᴏᴀᴅᴇʀ_*
 
 ‎‎╔ஜ۩▒█ *TARIQ-MD* █▒۩ஜ╗
-‎*|* POWERED BY *TARIQ X MD HACKER 🔥💀* 
+‎*|* POWERED BY *TARIQ X MD* 
 ‎*╰━━━━━━━━━━━━━━━━━━⊷*`
     }, { quoted: fakevCard });
 
@@ -180,7 +180,7 @@ async (conn, mek, m, { from, args, q, reply }) => {
 `*_ɪɴsᴛᴀɢʀᴀᴍ ᴅᴏᴡɴʟᴏᴀᴅᴇʀ_*
 
 ‎╔ஜ۩▒█ *TARIQ-MD* █▒۩ஜ╗
-‎*|* POWERED BY *TARIQ X MD HACKER 🔥💀* 
+‎*|* POWERED BY *TARIQ X MD* 
 ‎*╰━━━━━━━━━━━━━━━━━━⊷*`;
         
         await conn.sendMessage(from, {
