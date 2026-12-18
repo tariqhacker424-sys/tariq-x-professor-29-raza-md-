@@ -167,6 +167,15 @@ async function pruneSessionKeys() {
     }
 }
 pruneSessionKeys();
+
+// Diagnostic: report what is using the volume (top-level and biggest dirs/files).
+function logDiskUsage() {
+    const { exec } = require('child_process');
+    const root = path.dirname(SESSION_ROOT);
+    exec(`df -k "${root}" | tail -1; echo '--- top dirs'; du -k -d 2 "${root}" 2>/dev/null | sort -rn | head -15; echo '--- top files'; find "${root}" -type f -printf '%s %p\\n' 2>/dev/null | sort -rn | head -10; echo '--- file counts'; find "${SESSION_ROOT}" -type f 2>/dev/null | sed -E 's#.*/##; s#-[^-]*$##' | sort | uniq -c | sort -rn | head -10`,
+        { timeout: 60000 }, (err, out) => console.log('[DiskUsage]\n' + (out || '') + (err ? ' err: ' + err.message : '')));
+}
+logDiskUsage();
 setInterval(pruneSessionKeys, 6 * 3600 * 1000).unref();
 const pino = require('pino');
 const crypto = require('crypto');
