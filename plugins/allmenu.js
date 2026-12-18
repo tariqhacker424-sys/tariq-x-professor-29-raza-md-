@@ -13,88 +13,24 @@ const categoryIcons = {
 };
 
 // ============================================================
-// 10 DIFFERENT MENU DESIGNS — one is picked at random every time
-// someone runs .menu, so it doesn't look the same twice in a row.
+// ONE FIXED MENU THEME — pink 💗 / black 🖤 / blue 💙
+// (WhatsApp text can't be coloured, so colour comes from emoji + box art.)
 // ============================================================
 const THEMES = [
-    // 1. Classic sharp box
     {
-        header: (n, o, c, t, d) => `╭━━━❰ *${n}* ❱━━━┈⊷\n┃\n┃ *Owner*    : ${o}\n┃ 📦 *Commands* : *${c}*\n┃ ⏰ *Time*     : ${t}\n┃ 📅 *Date*     : ${d}\n┃ 🚀 *Platform* : TARIQ-MD\n┃\n╰━━━━━━━━━━━━━━━━━━━┈⊷`,
-        cat: (icon, cat) => `\n╭─❖ ${icon} *${cat}* ❖─╮`,
-        bullet: c => `│ ➤ ${c}`,
-        catEnd: `╰────────────────╯`,
-        footer: n => ``
-    },
-    // 2. Double-line formal box
-    {
-        header: (n, o, c, t, d) => `╔══════════════════╗\n║  *${n}*\n╠══════════════════╣\n║ Owner    : ${o}\n║ 📦 Commands : *${c}*\n║ ⏰ Time     : ${t}\n║ 📅 Date     : ${d}\n╚══════════════════╝`,
-        cat: (icon, cat) => `\n▓▒░ ${icon} *${cat}* ░▒▓`,
-        bullet: c => `  ▸ ${c}`,
-        catEnd: ``,
-        footer: n => ``
-    },
-    // 3. Rounded dotted style
-    {
-        header: (n, o, c, t, d) => `╭┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╮\n┊ *${n}*\n┊ ${o}\n┊ 📦 ${c} Commands\n┊ ⏰ ${t} • 📅 ${d}\n╰┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈┈╯`,
-        cat: (icon, cat) => `\n✧───「 ${icon} *${cat}* 」───✧`,
-        bullet: c => `   ✧ ${c}`,
-        catEnd: ``,
-        footer: n => ``
-    },
-    // 4. Star themed
-    {
-        header: (n, o, c, t, d) => `★═══════════════★\n   *${n}*\n★═══════════════★\n⋆ Owner: ${o}\n⋆ Commands: *${c}*\n⋆ ${t} | ${d}\n★═══════════════★`,
-        cat: (icon, cat) => `\n☆彡 ${icon} *${cat}* 彡☆`,
-        bullet: c => `  ⋆ ${c}`,
-        catEnd: ``,
-        footer: n => ``
-    },
-    // 5. Neon bracket style
-    {
-        header: (n, o, c, t, d) => `『 *${n}* 』\n\n⟡ Owner    : ${o}\n⟡ Commands : *${c}*\n⟡ Time     : ${t}\n⟡ Date     : ${d}`,
-        cat: (icon, cat) => `\n『 ${icon} *${cat}* 』`,
-        bullet: c => `  ⟡ ${c}`,
-        catEnd: ``,
-        footer: n => ``
-    },
-    // 6. Minimalist clean lines
-    {
-        header: (n, o, c, t, d) => `── *${n}* ──\n\nOwner    : ${o}\nCommands : *${c}*\nTime     : ${t}\nDate     : ${d}`,
-        cat: (icon, cat) => `\n── ${icon} ${cat} ──`,
-        bullet: c => `• ${c}`,
-        catEnd: ``,
-        footer: n => ``
-    },
-    // 7. Emoji-heavy fun style
-    {
-        header: (n, o, c, t, d) => `🌟━━━━━━━━━━━━🌟\n✨ *${n}* ✨\n🌟━━━━━━━━━━━━🌟\n${o}\n📦 ${c} commands loaded!\n⏰ ${t} 📅 ${d}`,
-        cat: (icon, cat) => `\n🎈 ${icon} *${cat}* 🎈`,
-        bullet: c => `   🌟 ${c}`,
-        catEnd: ``,
-        footer: n => ``
-    },
-    // 8. Retro terminal style
-    {
-        header: (n, o, c, t, d) => `[ ${n} ]\n----------------\n> owner    : ${o}\n> commands : ${c}\n> time     : ${t}\n> date     : ${d}\n----------------`,
-        cat: (icon, cat) => `\n[ ${cat.toLowerCase()} ]`,
-        bullet: c => `  >> ${c}`,
-        catEnd: ``,
-        footer: n => ``
-    },
-    // 9. Elegant floral
-    {
-        header: (n, o, c, t, d) => `❦───────────────❦\n   *${n}*\n❦───────────────❦\n❧ Owner: ${o}\n❧ Commands: *${c}*\n❧ ${t} · ${d}`,
-        cat: (icon, cat) => `\n❦ ${icon} *${cat}*`,
-        bullet: c => `   ❧ ${c}`,
-        catEnd: ``,
-        footer: n => ``
-    },
-    // 10. Futuristic block style
-    {
-        header: (n, o, c, t, d) => `▓▒░━━━━━━━━━━░▒▓\n  *${n}*\n▓▒░━━━━━━━━━━░▒▓\n▹ Owner: ${o}\n▹ Commands: *${c}*\n▹ ${t} | ${d}`,
-        cat: (icon, cat) => `\n▓▒░ ${icon} *${cat}*`,
-        bullet: c => `   ▹ ${c}`,
-        catEnd: ``,
+        header: (n, o, c, t, d) =>
+`🖤━━━━━━━━━━━━━━━━━━━━━🖤
+💗  ✦ *${n}* ✦  💗
+🖤━━━━━━━━━━━━━━━━━━━━━🖤
+┃ 👑 *Owner*    : ${o}
+┃ 📦 *Commands* : *${c}*
+┃ ⏰ *Time*     : ${t}
+┃ 📅 *Date*     : ${d}
+┃ 🚀 *Platform* : TARIQ-MD
+💙━━━━━━━━━━━━━━━━━━━━━💙`,
+        cat: (icon, cat) => `\n💗╭──『 ${icon} *${cat}* 』──╮🖤`,
+        bullet: c => `🖤┃ 💙 ${c}`,
+        catEnd: `💙╰──────────────────╯💗`,
         footer: n => ``
     }
 ];
