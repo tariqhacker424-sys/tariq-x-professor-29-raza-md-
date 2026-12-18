@@ -1,7 +1,7 @@
 # TARIQ-MD — Fixes (Nov 2026)
 
 ## Naya
-- **Har command ke end me** `> *POWERED BY TARIQ X MD HACKER 🔥💀*` (config: `FOOTER_TEXT`)
+- **Har command ke end me** `> *POWERED BY TARIQ X MD*` (config: `FOOTER_TEXT`)
 - **Nayi DP**: `media/bot-dp.jpg` + `plugins/utils/bot_image.jpg`
 - **Menu**: 🌸/👑 hata diye, kacha channel link hata diya → neeche **"View channel"** button
 - **.chreact** — channel auto-react (default ON)

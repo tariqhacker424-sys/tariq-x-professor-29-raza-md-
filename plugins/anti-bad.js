@@ -94,7 +94,7 @@ cmd({
 • ${prefix}antibad on kick - Kick on bad words
 • ${prefix}antibad off - Disable system
 
-💖 *POWERED BY TARIQ X MD HACKER 🔥💀*`);
+💖 *POWERED BY TARIQ X MD*`);
     }
 
     // ─── TOGGLE ON ───
@@ -113,7 +113,7 @@ cmd({
 📌 *Action:* ${actionMsg}
 🔹 *Bad words will be filtered.*
 
-💖 POWERED BY TARIQ X MD HACKER 🔥💀`);
+💖 POWERED BY TARIQ X MD`);
 
         await arslan.sendMessage(from, {
             text: `╭────────────────────◇
@@ -123,7 +123,7 @@ cmd({
 │✦ Action: ${actionMsg}
 │✦ Admin: @${mek.key.participant?.split('@')[0] || 'Unknown'}
 ╰────────────────────○
-*© POWERED BY TARIQ X MD HACKER 🔥💀*`,
+*© POWERED BY TARIQ X MD*`,
             mentions: [mek.key.participant]
         });
 
@@ -136,7 +136,7 @@ cmd({
 
 📌 Bad words will no longer be filtered.
 
-💖 POWERED BY TARIQ X MD HACKER 🔥💀`);
+💖 POWERED BY TARIQ X MD`);
     }
 });
 
@@ -226,7 +226,7 @@ cmd({
 👤 User: @${senderNumber}
 📊 Warn: ${warnCount}/${maxWarns}
 
-💖 POWERED BY TARIQ X MD HACKER 🔥💀`;
+💖 POWERED BY TARIQ X MD`;
 
     await arslan.sendMessage(from, {
         text: warnMsg,
@@ -243,7 +243,7 @@ cmd({
 📌 Reason: Repeated bad words (${warnCount} warns)
 👤 User: @${senderNumber}
 
-💖 POWERED BY TARIQ X MD HACKER 🔥💀`,
+💖 POWERED BY TARIQ X MD`,
                 mentions: [sender]
             });
             

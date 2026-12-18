@@ -95,7 +95,7 @@ cmd({
 • ${prefix}antilink on kick - Delete link + kick after ${config.maxWarnings || 3} warns
 • ${prefix}antilink off - Disable system
 
-💖 *POWERED BY TARIQ X MD HACKER 🔥💀*`);
+💖 *POWERED BY TARIQ X MD*`);
     }
 
     if (mode === 'on') {
@@ -109,11 +109,11 @@ cmd({
 🔹 Links (except allowed domains) will be removed.
 🔹 Admins and owner are never touched.
 
-💖 POWERED BY TARIQ X MD HACKER 🔥💀`);
+💖 POWERED BY TARIQ X MD`);
     }
 
     database.updateGroupSettings(from, { antilink: false });
-    return reply(`❌ *Anti-Link Deactivated!*\n\n📌 Links will no longer be filtered.\n\n💖 POWERED BY TARIQ X MD HACKER 🔥💀`);
+    return reply(`❌ *Anti-Link Deactivated!*\n\n📌 Links will no longer be filtered.\n\n💖 POWERED BY TARIQ X MD`);
 });
 
 // ============================================
@@ -149,7 +149,7 @@ cmd({
         const warn = database.addWarning(from + '#antilink', sender, 'Link');
 
         await conn.sendMessage(from, {
-            text: `🔗 *Link detected & removed!*\n\n⚠️ Sharing links is not allowed here.\n👤 User: @${senderNumber}\n📊 Warn: ${warn.count}/${maxWarns}\n\n💖 POWERED BY TARIQ X MD HACKER 🔥💀`,
+            text: `🔗 *Link detected & removed!*\n\n⚠️ Sharing links is not allowed here.\n👤 User: @${senderNumber}\n📊 Warn: ${warn.count}/${maxWarns}\n\n💖 POWERED BY TARIQ X MD`,
             mentions: [sender]
         });
 

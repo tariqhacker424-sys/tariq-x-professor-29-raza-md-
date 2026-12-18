@@ -177,7 +177,7 @@ module.exports = {
      * @description Bot footer text
      * @type {string}
      */
-    BOT_FOOTER: process.env.BOT_FOOTER || '> *POWERED BY TARIQ X MD HACKER 🔥💀*',
+    BOT_FOOTER: process.env.BOT_FOOTER || '> *POWERED BY TARIQ X MD*',
 
     /**
      * @description Ye line bot ke HAR reply (har command) ke end me khud lag jati hai.
@@ -186,8 +186,8 @@ module.exports = {
      */
     // Menu ke bilkul neeche wali line (purane "📢 Channel Join Karein: link" ki jagah)
     // Railway Variable MENU_TAGLINE se badal sakte hain; khali chhorein to line nahi aayegi.
-    MENU_TAGLINE: process.env.MENU_TAGLINE !== undefined ? process.env.MENU_TAGLINE : '> *POWERED BY TARIQ X MD HACKER 🔥💀*',
-    FOOTER_TEXT: process.env.FOOTER_TEXT !== undefined ? process.env.FOOTER_TEXT : '> *POWERED BY TARIQ X MD HACKER 🔥💀*',
+    MENU_TAGLINE: process.env.MENU_TAGLINE !== undefined ? process.env.MENU_TAGLINE : '> *POWERED BY TARIQ X MD*',
+    FOOTER_TEXT: process.env.FOOTER_TEXT !== undefined ? process.env.FOOTER_TEXT : '> *POWERED BY TARIQ X MD*',
 
     // ═══════════════════════════════════════════
     //  👁️ STATUS AUTOMATION

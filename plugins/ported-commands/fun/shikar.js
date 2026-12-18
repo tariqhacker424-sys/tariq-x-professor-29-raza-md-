@@ -135,7 +135,7 @@ module.exports = {
         `👑 *Owner ka Hukum!*\n\n` +
         `${content}\n\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
-        `⚡ *POWERED BY TARIQ X MD HACKER 🔥💀*`;
+        `⚡ *POWERED BY TARIQ X MD*`;
 
       await sock.sendMessage(chatId, {
         text: finalText,

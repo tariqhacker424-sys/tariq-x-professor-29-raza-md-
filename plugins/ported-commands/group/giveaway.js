@@ -83,7 +83,7 @@ module.exports = {
           `👉 *${keyword}* 👈\n\n` +
           `━━━━━━━━━━━━━━━━━━━━\n` +
           `📢 Jaldi karo — ek hi winner hoga!\n` +
-          `⚡ *POWERED BY TARIQ X MD HACKER 🔥💀*`;
+          `⚡ *POWERED BY TARIQ X MD*`;
 
         await sock.sendMessage(chatId, { text: announceText });
 
