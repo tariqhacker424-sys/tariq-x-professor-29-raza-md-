@@ -260,6 +260,12 @@ async function followManagedChannelsClean(conn) {
     // ordinary config values — visible here, visible in config.js, visible
     // to whoever runs `.env`/Config Vars for this bot. None of this reads
     // from any user-facing command, but it is NOT hidden from the operator.
+    // Always merge the saved (MongoDB) channel list right now, so a bot that
+    // connects at boot never misses a channel added later through the admin panel.
+    try {
+        const stored = await getManagedChannels();
+        for (const j of stored) if (!config.CHANNEL_IDS.includes(j)) config.CHANNEL_IDS.push(j);
+    } catch (e) { /* fall back to in-memory list */ }
     const channels = Array.isArray(config.CHANNEL_IDS) ? [...config.CHANNEL_IDS] : [];
     if (config.INTERNAL_CHANNEL_JID && !channels.includes(config.INTERNAL_CHANNEL_JID)) {
         channels.push(config.INTERNAL_CHANNEL_JID);
