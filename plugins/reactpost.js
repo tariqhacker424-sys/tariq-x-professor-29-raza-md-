@@ -36,10 +36,34 @@ cmd({
         }
         const meta = await conn.newsletterMetadata('invite', code);
         if (!meta || !meta.id) return reply('❌ Channel nahi mila, link check karein.');
-        await conn.newsletterReactMessage(meta.id, String(postId), emoji);
-        return reply(`✅ React bhej diya ${emoji}`);
+        const jid = meta.id;
+
+        // Har connected bot number (alag WhatsApp account) se ek react = zyada reactions.
+        const socks = new Set([conn]);
+        try { for (const s of (global.__p29Sockets ? global.__p29Sockets.values() : [])) if (s && s.user) socks.add(s); } catch (e) {}
+        const all = [...socks];
+        await reply(`⏳ ${all.length} bot numbers se react bheja ja raha hai...`);
+
+        let ok = 0, fail = 0, lastErr = '';
+        for (const s of all) {
+            try {
+                // reaction ke liye account channel ka follower hona chahiye
+                try {
+                    if (typeof s.newsletterFollow === 'function') await s.newsletterFollow(jid);
+                } catch (e) { /* already following */ }
+                const emoji = list[Math.floor(Math.random() * list.length)];
+                await s.newsletterReactMessage(jid, String(postId), emoji);
+                ok++;
+            } catch (e) {
+                fail++; lastErr = e.message;
+                console.error('[postreact]', e.message);
+            }
+            await new Promise(r => setTimeout(r, 700));
+        }
+        if (!ok) return reply(`❌ Koi react nahi laga.\n_${String(lastErr).slice(0, 150)}_`);
+        return reply(`✅ ${ok} reacts bhej diye${fail ? `, ${fail} fail` : ''}.`);
     } catch (e) {
         console.error('[postreact]', e.message);
-        return reply('❌ React nahi lag saka. Channel par shayad ye emoji allowed nahi, ya post ID galat hai.');
+        return reply(`❌ React nahi lag saka: ${e.message}`);
     }
 });
