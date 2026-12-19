@@ -8,23 +8,8 @@ function fmtUptime(s) {
   return `${d ? d + 'd ' : ''}${h}h ${m}m ${sec}s`;
 }
 
-function bar(ms) {
-  const level = ms < 150 ? 10 : ms < 300 ? 8 : ms < 600 ? 6 : ms < 1000 ? 4 : 2;
-  return '▰'.repeat(level) + '▱'.repeat(10 - level);
-}
-
 function card(ms) {
-  const status = ms < 150 ? '⚡ Ultra Fast' : ms < 400 ? '🚀 Fast' : ms < 800 ? '🟡 Normal' : '🐢 Slow';
-  return (
-`╭━━━━〔 👑 *𝗧𝗔𝗥𝗜𝗤 𝗠𝗗 𝗣𝗜𝗡𝗚* 👑 〕━━━━╮
-┃
-┃ ⚡ *Speed*   : ${ms} ms
-┃ 📶 *Signal*  : ${bar(ms)}
-┃ 🎯 *Status*  : ${status}
-┃ ⏳ *Uptime*  : ${fmtUptime(process.uptime())}
-┃
-╰━━━━━━━━━━━━━━━━━━━━━━━╯
-${config.FOOTER_TEXT || ''}`);
+  return `👑 *TARIQ-MD*\n⚡ ${ms} ms  •  ⏳ ${fmtUptime(process.uptime())}`;
 }
 
 cmd({
