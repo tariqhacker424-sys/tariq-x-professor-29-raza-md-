@@ -364,7 +364,13 @@ function installFooter(conn) {
     };
 }
 
-async function brandedReply(conn, from, mek, text) {
+async function brandedReply(conn, from, mek, text, plain) {
+    // plain = true -> normal text reply, no channel button / DP image (only menu & ping are branded)
+    if (plain) {
+        if (text === undefined || text === null) text = '';
+        if (typeof text !== 'string') text = text instanceof Error ? text.message : (typeof text === 'object' ? JSON.stringify(text, null, 2) : String(text));
+        return conn.sendMessage(from, { text }, { quoted: mek });
+    }
     // Accept anything (objects, numbers, errors) without crashing
     if (text === undefined || text === null) text = '';
     if (typeof text !== 'string') {
@@ -1831,7 +1837,7 @@ conn.ev.on('connection.update', async (update) => {
                     isAdmins,
                     quoted: m.quoted,
                     mentionedJid: m.mentionedJid || [],
-                    reply: (text) => brandedReply(conn, from, mek, text)
+                    reply: (text) => brandedReply(conn, from, mek, text, !['menu', 'commandlist', 'allmenu', 'help', 'ping'].includes(cmdName))
                 };
 
                 // ========== COMMAND HANDLER ==========
