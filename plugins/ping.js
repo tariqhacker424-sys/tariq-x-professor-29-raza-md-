@@ -9,7 +9,7 @@ function fmtUptime(s) {
 }
 
 function card(ms) {
-  return `👑 *TARIQ-MD*\n⚡ ${ms} ms  •  ⏳ ${fmtUptime(process.uptime())}`;
+  return `👑 *TARIQ-MD*\n⚡ ${ms} ms  •  ⏳ ${fmtUptime(process.uptime())}\n\n${config.FOOTER_TEXT || ''}`.trim();
 }
 
 cmd({
@@ -24,7 +24,20 @@ cmd({
 
     // real round-trip: time taken for WhatsApp to accept a message
     const t0 = Date.now();
-    const msg = await conn.sendMessage(from, { text: "*⏳ Pinging...*" }, { quoted: mek });
+    // same "View channel" forward tag the .menu uses
+    const brand = conn.brand || null;
+    const channelJid = (brand && brand.channelJid) || config.CHANNEL_JID;
+    const botName = (brand && brand.botName) || config.BOT_NAME || 'TARIQ-MD';
+    const contextInfo = channelJid ? {
+      forwardingScore: 999,
+      isForwarded: true,
+      forwardedNewsletterMessageInfo: {
+        newsletterJid: channelJid,
+        newsletterName: botName,
+        serverMessageId: 143,
+      }
+    } : undefined;
+    const msg = await conn.sendMessage(from, { text: "*⏳ Pinging...*", ...(contextInfo ? { contextInfo } : {}) }, { quoted: mek });
     let ping = Date.now() - t0;
 
     // live update (edits the same message)
@@ -33,7 +46,9 @@ cmd({
         protocolMessage: {
           key: msg.key,
           type: 14,
-          editedMessage: { conversation: card(ping) }
+          editedMessage: contextInfo
+            ? { extendedTextMessage: { text: card(ping), contextInfo } }
+            : { conversation: card(ping) }
         }
       }, {});
       await sleep(1500);
