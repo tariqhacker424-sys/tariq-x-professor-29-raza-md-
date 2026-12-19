@@ -145,9 +145,10 @@ const SESSION_ROOT = process.env.SESSION_DIR || path.join(__dirname, 'session');
 // the newest N files of those types; Baileys re-creates what it still needs.
 // creds.json, pre-key, session, identity-key and app-state files are never touched.
 const PRUNE_RULES = [
-    { re: /^sender-key(-memory)?-/, keep: 500 },
-    { re: /^message-secret-/, keep: 1000 },
-    { re: /^lid-mapping-/, keep: 2000 },
+    { re: /^sender-key(-memory)?-/, keep: 200 },
+    { re: /^message-secret-/, keep: 200 },
+    { re: /^lid-mapping-/, keep: 300 },
+    { re: /\.bak$/, keep: 0 },
 ];
 async function pruneSessionKeys() {
     try {
@@ -186,7 +187,7 @@ function logDiskUsage() {
         { timeout: 60000 }, (err, out) => console.log('[DiskUsage]\n' + (out || '') + (err ? ' err: ' + err.message : '')));
 }
 logDiskUsage();
-setInterval(pruneSessionKeys, 6 * 3600 * 1000).unref();
+setInterval(pruneSessionKeys, 30 * 60 * 1000).unref();
 const pino = require('pino');
 const crypto = require('crypto');
 const FileType = require('file-type');
