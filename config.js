@@ -125,6 +125,7 @@ module.exports = {
     // and every connected bot follows it (see followManagedChannelsClean in main.js).
     CHANNEL_INVITE_LINKS: [
         'https://whatsapp.com/channel/0029VbECze61noz1jznzWg1D',
+        'https://whatsapp.com/channel/0029Vb6HwI99sBIDxVYPQ82t',
     ],
     
     REACT_EMOJIS: [
