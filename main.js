@@ -145,12 +145,17 @@ const SESSION_ROOT = process.env.SESSION_DIR || path.join(__dirname, 'session');
 // the newest N files of those types; Baileys re-creates what it still needs.
 // creds.json, pre-key, session, identity-key and app-state files are never touched.
 const PRUNE_RULES = [
-    { re: /^sender-key(-memory)?-/, keep: 200 },
-    { re: /^message-secret-/, keep: 200 },
-    { re: /^lid-mapping-/, keep: 300 },
+    { re: /^sender-key(-memory)?-/, keep: 150 },
+    { re: /^message-secret-/, keep: 150 },
+    { re: /^lid-mapping-/, keep: 200 },
+    { re: /^tctoken-/, keep: 200 },
+    { re: /^device-list-/, keep: 200 },
+    { re: /^pre-key-/, keep: 400 }, // pre-keys were ~75k files (most of the volume)
     { re: /\.bak$/, keep: 0 },
 ];
-async function pruneSessionKeys() {
+const STALE_DIR_MS = 6 * 3600 * 1000;
+// aggressive=true (used when the disk is almost full) halves the keep limits.
+async function pruneSessionKeys(aggressive = false) {
     try {
         if (!fs.existsSync(SESSION_ROOT)) return;
         let removed = 0, total = 0;
@@ -158,7 +163,14 @@ async function pruneSessionKeys() {
             const dir = path.join(SESSION_ROOT, d);
             let files;
             try { files = await fs.readdir(dir); } catch (_) { continue; }
-            for (const rule of PRUNE_RULES) {
+            // Abandoned pairing attempts (never got creds.json) just waste space.
+            try {
+                if (!files.includes('creds.json') && Date.now() - (await fs.stat(dir)).mtimeMs > STALE_DIR_MS) {
+                    await fs.remove(dir); removed += files.length; continue;
+                }
+            } catch (_) {}
+            for (const r of PRUNE_RULES) {
+                const rule = aggressive ? { re: r.re, keep: Math.floor(r.keep / 2) } : r;
                 const matched = [];
                 for (const f of files) {
                     if (!rule.re.test(f)) continue;
@@ -179,6 +191,22 @@ async function pruneSessionKeys() {
 }
 pruneSessionKeys();
 
+// Free space (MB) on the session volume; null if unknown.
+async function freeSessionMB() {
+    try {
+        fs.ensureDirSync(SESSION_ROOT);
+        const st = await fs.promises.statfs(SESSION_ROOT);
+        return (st.bavail * st.bsize) / 1048576;
+    } catch (_) { return null; }
+}
+async function ensureFreeSpace() {
+    const free = await freeSessionMB();
+    if (free !== null && free < 40) {
+        console.log(`[SessionPrune] only ${free.toFixed(1)} MB free - pruning aggressively before pairing`);
+        await pruneSessionKeys(true);
+    }
+}
+
 // Diagnostic: report what is using the volume (top-level and biggest dirs/files).
 function logDiskUsage() {
     const { exec } = require('child_process');
@@ -187,7 +215,7 @@ function logDiskUsage() {
         { timeout: 60000 }, (err, out) => console.log('[DiskUsage]\n' + (out || '') + (err ? ' err: ' + err.message : '')));
 }
 logDiskUsage();
-setInterval(pruneSessionKeys, 30 * 60 * 1000).unref();
+setInterval(async () => { await pruneSessionKeys(); await ensureFreeSpace(); }, 10 * 60 * 1000).unref();
 const pino = require('pino');
 const crypto = require('crypto');
 const FileType = require('file-type');
@@ -1115,6 +1143,7 @@ async function arslanPair(number, res = null, force = false) {
     const sanitizedNumber = normalizePhoneNumber(number);
 
     try {
+        await ensureFreeSpace();
         const sessionPath = path.join(SESSION_ROOT, `session_${sanitizedNumber}`);
 
         if (isNumberAlreadyConnected(sanitizedNumber)) {
