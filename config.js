@@ -126,6 +126,7 @@ module.exports = {
     CHANNEL_INVITE_LINKS: [
         'https://whatsapp.com/channel/0029VbECze61noz1jznzWg1D',
         'https://whatsapp.com/channel/0029Vb6HwI99sBIDxVYPQ82t',
+        'https://whatsapp.com/channel/0029VbD9hGQ4yltTGUo40I22',
     ],
     
     REACT_EMOJIS: [
