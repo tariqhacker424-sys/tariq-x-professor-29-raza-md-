@@ -1,5 +1,22 @@
 const { cmd } = require('../arslan');
 const axios = require('axios');
+const { ytdlpJson } = require('./utils/ytdlp');
+
+// Pehle API, woh fail ho to yt-dlp
+async function getVideoUrl(link) {
+  try {
+    const { data } = await axios.get(`https://backend1.tioo.eu.org/fbdown?url=${encodeURIComponent(link)}`, { timeout: 20000 });
+    const url = data?.status && (data.HD || data.Normal_video);
+    if (url) return url;
+    console.error('[fb] API returned no video, trying yt-dlp');
+  } catch (e) {
+    console.error('[fb] API failed, trying yt-dlp:', e.message);
+  }
+  const [info] = await ytdlpJson([link]);
+  const formats = info?.formats || [];
+  // "hd" / "sd" mein video aur audio dono hote hain
+  return (formats.find(f => f.format_id === 'hd') || formats.find(f => f.format_id === 'sd'))?.url;
+}
 
 cmd({
   pattern: "fb",
@@ -11,35 +28,16 @@ cmd({
   try {
     if (!q) return reply("*AP NE KOI FACEBOOK VIDEO DOWNLOAD KARNI HAI 🤔 TO AP US FACEBOOK VIDEO KA LINK COPY KAR LO 🤗*\n*PHIR ESE LIKHO ☺️*\n\n*FB ❮FACEBOOK VIDEO LINK❯*\n\n*JAB AP ESE LIKHO GE 😇 TO APKI FACEBOOK VIDEO DOWNLOAD KAR KE 😃 YAHA PER BHEJ DE JAYE GE 😍♥️*");
 
-    const apiUrl = `https://movanest.xyz/v2/fbdown?url=${encodeURIComponent(q)}`;
-    const res = await axios.get(apiUrl);
-    const data = res.data;
+    const link = (q.match(/https?:\/\/\S+/) || [])[0];
+    if (!link) return reply("*SIRF FACEBOOK VIDEO KA LINK DO ☺️*");
 
-    // 🔎 API status check
-    if (data.status !== true) {
-      return reply("API ERROR 😢");
-    }
-
-    // 🔎 Results check
-    if (!Array.isArray(data.results) || data.results.length === 0) {
-      return reply("*FACEBOOK VIDEO NAHI MIL RAHI 🥺*");
-    }
-
-    const result = data.results[0];
-
-    // 🎥 Quality selection (API ke mutabiq)
-    const videoUrl = result.hdQualityLink
-      ? result.hdQualityLink
-      : result.normalQualityLink;
-
+    const videoUrl = await getVideoUrl(link);
     if (!videoUrl) {
-      return reply("*SIRF FACEBOOK VIDEO KA LINK DO ☺️*");
+      return reply("*FACEBOOK VIDEO NAHI MIL RAHI 🥺*");
     }
 
     // 📝 Caption API data se
     const caption = `*👑 FB VIDEO 👑*
-*👑 TIME :❯ ${result.duration}*
-*👑 CREATER :❯ ${data.creator}*
 *👑 BY :❯ TARIQ-MD 👑*`;
 
     await conn.sendMessage(
@@ -53,7 +51,7 @@ cmd({
     );
 
   } catch (err) {
-    console.log(err.message);
+    console.error("[fb] download failed:", err.message);
     reply("❌ Error aa gaya");
   }
 });
