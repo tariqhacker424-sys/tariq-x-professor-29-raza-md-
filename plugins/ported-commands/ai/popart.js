@@ -1,8 +1,8 @@
-const axios = require('axios');
 const { writeFile, unlink } = require('fs').promises;
 const path = require('path');
 const { tmpdir } = require('os');
 const config = require('../../../config');
+const { generateImage } = require('../../../lib/ai-image');
 
 module.exports = {
   name: 'popart',
@@ -18,10 +18,7 @@ module.exports = {
       await react('⏳');
       const prompt = args.join(' ');
       const style = 'pop_art';
-      const baseUrl = config.apis?.hidemeText2Img?.baseUrl || 'https://text2img.hideme.eu.org';
-      const apiUrl = `${baseUrl}/image?prompt=${encodeURIComponent(prompt)}&model=flux&style=${style}`;
-      const response = await axios({ method: 'get', url: apiUrl, responseType: 'arraybuffer' });
-      const imageBuffer = Buffer.from(response.data);
+      const imageBuffer = await generateImage(prompt, style);
       const tempFile = path.join(tmpdir(), `${config.BOT_NAME}_ai_${Date.now()}.png`);
       await writeFile(tempFile, imageBuffer);
       await sock.sendMessage(from, { image: { url: tempFile }, caption: `🎨 *Prompt:* ${prompt}\n✨ *Style:* Pop Art\n🧠 *Powered by ${config.BOT_NAME} AI*` }, { quoted: msg });

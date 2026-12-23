@@ -7,6 +7,7 @@
 const axios = require('axios');
 const { sendInteractiveMessage } = require('../../utils/button');
 const config = require('../../../config');
+const { generateImage } = require('../../../lib/ai-image');
 
 // User‑agent list for requests
 const USER_AGENTS = [
@@ -57,13 +58,7 @@ async function fetchEphotoImage(name) {
 async function generateAIBirthdayImage(name) {
   try {
     const prompt = `A beautiful birthday cake with red roses, with the name "${name}" written on it in elegant gold letters, realistic style, high quality, 4k`;
-    const apiUrl = `https://api.dreaded.site/api/imagine?text=${encodeURIComponent(prompt)}`;
-    const response = await axios.get(apiUrl, {
-      timeout: 45000,
-      headers: { 'User-Agent': USER_AGENTS[0] },
-      responseType: 'arraybuffer'
-    });
-    return Buffer.from(response.data);
+    return await generateImage(prompt);
   } catch (err) {
     console.error('AI image generation failed:', err.message);
     return null;
