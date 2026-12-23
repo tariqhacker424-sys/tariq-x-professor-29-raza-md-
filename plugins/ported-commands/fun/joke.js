@@ -30,33 +30,15 @@ module.exports = {
 
       await extra.react('😄');
 
-      // Call the API
+      const { data } = await axios.get('https://v2.jokeapi.dev/joke/Any?safe-mode&type=twopart', { timeout: 10000 });
 
-      const apiUrl = 'https://api.giftedtech.co.ke/api/fun/jokes';
-
-      const response = await axios.get(apiUrl, {
-
-        params: { apikey: 'gifted' },
-
-        timeout: 10000 // 10 seconds
-
-      });
-
-      // Validate response
-
-      if (!response.data || !response.data.success || !response.data.result) {
-
-        console.error('Invalid joke API response:', response.data);
-
+      if (!data?.setup || !data?.delivery) {
+        console.error('Invalid joke API response:', data);
         return extra.reply('❌ Failed to fetch a joke. The service returned an unexpected response.');
-
       }
 
-      const joke = response.data.result;
-
-      const setup = joke.setup || 'No setup';
-
-      const punchline = joke.punchline || 'No punchline';
+      const setup = data.setup;
+      const punchline = data.delivery;
 
       // Format the joke nicely
 
