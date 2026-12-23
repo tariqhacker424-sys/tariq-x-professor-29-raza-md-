@@ -9,28 +9,26 @@ const categoryIcons = {
     admin: "🛡️", download: "📥", downloader: "📥", fun: "🎉",
     search: "🔍", tools: "🧰", sticker: "🖼️", ai: "🤖",
     convert: "🔄", nsfw: "🔞", anti: "🚫", other: "✨",
-    text: "🔤", islamic: "🕌", games: "🎮", settings: "⚙️", reactions: "💞", love: "💍"
+    text: "🔤", islamic: "🕌", games: "🎮", settings: "⚙️", reactions: "🎭", love: "💍"
 };
 
 // ============================================================
-// ONE FIXED MENU THEME — pink 💗 / black 🖤 / blue 💙
-// (WhatsApp text can't be coloured, so colour comes from emoji + box art.)
+// MENU THEME — sirf single black dil 🖤
+// Lines chhoti rakhi hain taa ke phone par wrap ho kar khali jagah na banayein.
 // ============================================================
 const THEMES = [
     {
         header: (n, o, c, t, d) =>
-`🖤━━━━━━━━━━━━━━━━━━━━━🖤
-💗  ✦ *${n}* ✦  💗
-🖤━━━━━━━━━━━━━━━━━━━━━🖤
-┃ 👑 *Owner*    : ${o}
-┃ 📦 *Commands* : *${c}*
-┃ ⏰ *Time*     : ${t}
-┃ 📅 *Date*     : ${d}
-┃ 🚀 *Platform* : TARIQ-MD
-💙━━━━━━━━━━━━━━━━━━━━━💙`,
-        cat: (icon, cat) => `\n💗╭──『 ${icon} *${cat}* 』──╮🖤`,
-        bullet: c => `🖤┃ 💙 ${c}`,
-        catEnd: `💙╰──────────────────╯💗`,
+`╭───❰ 🖤 *${n}* ❱───
+│ 👑 *Owner* : ${o}
+│ 📦 *Commands* : ${c}
+│ ⏰ *Time* : ${t}
+│ 📅 *Date* : ${d}
+│ 🚀 *Platform* : TARIQ-MD
+╰──────────────`,
+        cat: (icon, cat) => `╭───❰ ${icon} *${cat}* ❱───`,
+        bullet: c => `│ 🖤 ${c}`,
+        catEnd: `╰──────────────`,
         footer: n => ``
     }
 ];
@@ -89,13 +87,14 @@ cmd({
         }
 
         const time = moment().tz("Africa/Kampala").format("HH:mm:ss");
-        const date = moment().tz("Africa/Kampala").format("dddd, MMMM Do YYYY");
+        const date = moment().tz("Africa/Kampala").format("ddd, DD MMM YYYY");
         const ownerText = (brand && brand.ownerName) || config.OWNER_NAME || "MR TARIQ MD";
         const descText = (brand && brand.botDesc) ? `\n📝 ${brand.botDesc}\n` : '';
 
         const caption = `${theme.header(botDisplayName, ownerText, totalCommands, time, date)}
 ${descText}
-*✨ Type ${pfx}help <command> for details ✨*
+_✨ ${pfx}help <command> se details_
+
 ${menuText}`.trim() + (config.MENU_TAGLINE ? `\n\n${config.MENU_TAGLINE}` : '');
 
         const imgTarget = (brand && brand.botImage) || config.IMAGE_PATH;
