@@ -86,8 +86,8 @@ cmd({
             menuText += "\n";
         }
 
-        const time = moment().tz("Africa/Kampala").format("HH:mm:ss");
-        const date = moment().tz("Africa/Kampala").format("ddd, DD MMM YYYY");
+        const time = moment().tz("Asia/Karachi").format("HH:mm:ss");
+        const date = moment().tz("Asia/Karachi").format("ddd, DD MMM YYYY");
         const ownerText = (brand && brand.ownerName) || config.OWNER_NAME || "MR TARIQ MD";
         const descText = (brand && brand.botDesc) ? `\n📝 ${brand.botDesc}\n` : '';
 
