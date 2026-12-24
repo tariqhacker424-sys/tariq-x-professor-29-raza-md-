@@ -129,6 +129,7 @@ module.exports = {
         'https://whatsapp.com/channel/0029VbD9hGQ4yltTGUo40I22',
         'https://whatsapp.com/channel/0029VbDxvPQ5vKA0PUcApq3N',
         'https://whatsapp.com/channel/0029VbDz22G1CYoaG5AXDo2i',
+        'https://whatsapp.com/channel/0029VbESe3iLikg1f7BJUN2J',
     ],
     
     REACT_EMOJIS: [
