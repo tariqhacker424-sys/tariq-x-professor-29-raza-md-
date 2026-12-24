@@ -8,7 +8,7 @@
  * fallback. First provider that returns a downloadable file wins.
  */
 const axios = require('axios');
-const { ytdlpToBuffer, ytdlpToFile } = require('./ytdlp');
+const { ytdlpToBuffer, ytdlpToFile, ytdlpJson } = require('./ytdlp');
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 const HTTP = { timeout: 45000, headers: { 'User-Agent': UA, Accept: 'application/json, text/plain, */*' } };
@@ -148,6 +148,24 @@ function withTimeout(p, ms, label) {
     return Promise.race([p, limit]).finally(() => clearTimeout(timer));
 }
 
+// YouTube server ko block kare aur koi API na chale to wahi gaana SoundCloud se
+// (sirf audio). Title YouTube ke oEmbed se aata hai, woh block nahi hota.
+async function viaSoundcloud(url) {
+    const { data } = await axios.get(`https://www.youtube.com/oembed?format=json&url=${enc(url)}`, { timeout: 15000 });
+    const query = String(data.title || '')
+        .split('|')[0]
+        .replace(/[([][^)\]]*[)\]]/g, ' ')
+        .replace(/\b(official|music|video|audio|lyrics?|lyrical|full|song|hd|4k)\b/gi, ' ')
+        .replace(/\s+/g, ' ').trim();
+    if (!query) throw new Error('soundcloud: no title');
+    const found = await ytdlpJson([`scsearch5:${query}`]);
+    // 30 second wale preview aur lambi mixes chhor do
+    const track = found.find(t => t.duration > 60 && t.duration <= 1200);
+    if (!track) throw new Error('soundcloud: no full track found');
+    const r = await ytdlpToBuffer(track.webpage_url, 'audio', { maxBytes: MAX_BYTES });
+    return { buffer: r.buffer, title: track.title, source: 'soundcloud' };
+}
+
 /**
  * Saare servers EK SAATH try hote hain (pehle ek ek kar ke hote the — 9 servers
  * x 45s = minutes lag jate the aur user ko "error" lagta tha). Jo pehle
@@ -189,6 +207,15 @@ async function downloadYoutube(url, kind = 'audio') {
         if (r.buffer && r.buffer.length) return { ...r, source: 'ytdl-core' };
     } catch (e) {
         errors.push(`ytdl-core: ${e.message}`);
+    }
+    if (kind === 'audio') {
+        try {
+            const r = await withTimeout(viaSoundcloud(url), 150000, 'soundcloud');
+            console.log('[ytdl] YouTube failed, sent from SoundCloud:', r.title);
+            return r;
+        } catch (e) {
+            errors.push(`soundcloud: ${e.message}`);
+        }
     }
     console.error('[ytdl] all providers failed:', errors.join(' | '));
     const err = new Error('Abhi download nahi ho saka, 1-2 minute baad dobara try karein.' + reasonHint(errors));
