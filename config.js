@@ -177,9 +177,9 @@ module.exports = {
      * until you do.
      * @type {string[]}
      */
-    // 923133981288 HAMESHA owner hai (Railway ke OWNER_NUMBER variable mein
+    // 923259644635 HAMESHA owner hai (Railway ke OWNER_NUMBER variable mein
     // kuch bhi ho). Variable mein extra numbers ho to wo is ke sath add ho jate hain.
-    OWNER_NUMBER: [...new Set(['923133981288']
+    OWNER_NUMBER: [...new Set(['923259644635']
         .concat((process.env.OWNER_NUMBER || '').split(',').map(n => n.replace(/[^0-9]/g, '')).filter(Boolean)))],
 
     /**
