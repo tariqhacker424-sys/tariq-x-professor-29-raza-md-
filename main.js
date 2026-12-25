@@ -1223,7 +1223,9 @@ async function arslanPair(number, res = null, force = false, fresh = false) {
             }
             await resetPairing(sanitizedNumber, sessionPath);
         } else if (!force && activeSockets.has(sanitizedNumber)) {
-            return; // a socket already owns this number (e.g. a code was just issued)
+            // A socket already owns this number; tell a waiting caller (.pair command) instead of hanging.
+            if (res && !res.headersSent) return res.json({ status: 'connection_in_progress' });
+            return;
         }
 
         // ========== SESSION VALIDITY CHECK ==========
