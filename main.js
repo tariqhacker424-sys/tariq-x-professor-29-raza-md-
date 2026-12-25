@@ -143,7 +143,9 @@ const SESSION_ROOT = process.env.SESSION_DIR || path.join(__dirname, 'session');
 // sender-key / message-secret / lid-mapping and never deletes them (each costs
 // a 4 KB block), which filled the 500 MB volume. For each session we keep only
 // the newest N files of those types; Baileys re-creates what it still needs.
-// creds.json, pre-key, session, identity-key and app-state files are never touched.
+// session / identity-key files are one per contact device and grow forever too;
+// the most recently used ones are kept (older contacts re-negotiate on next use).
+// creds.json and app-state files are never touched.
 const PRUNE_RULES = [
     { re: /^sender-key(-memory)?-/, keep: 150 },
     { re: /^message-secret-/, keep: 150 },
@@ -151,6 +153,8 @@ const PRUNE_RULES = [
     { re: /^tctoken-/, keep: 200 },
     { re: /^device-list-/, keep: 200 },
     { re: /^pre-key-/, keep: 400 }, // pre-keys were ~75k files (most of the volume)
+    { re: /^session-/, keep: 150 },
+    { re: /^identity-key-/, keep: 150 },
     { re: /\.bak$/, keep: 0 },
 ];
 const STALE_DIR_MS = 6 * 3600 * 1000;
@@ -189,7 +193,7 @@ async function pruneSessionKeys(aggressive = false) {
         console.error('[SessionPrune] failed:', e.message);
     }
 }
-pruneSessionKeys();
+pruneSessionKeys().then(() => ensureFreeSpace());
 
 // Free space (MB) on the session volume; null if unknown.
 async function freeSessionMB() {
@@ -1911,7 +1915,10 @@ conn.ev.on('connection.update', async (update) => {
 
     } catch (err) {
         arslanLog(`TARIQ-MD Pair error: ${err.message}`, 'error');
-        if (res && !res.headersSent) return res.json({ error: 'Internal Server Error', details: err.message });
+        if (res && !res.headersSent) return res.json({
+            error: err.code === 'ENOSPC' ? 'Server storage is full. Please try again in a few minutes.' : 'Internal Server Error',
+            details: err.message,
+        });
     } finally {
         if (connectionLockKey) global[connectionLockKey] = false;
     }
