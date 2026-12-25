@@ -1142,7 +1142,29 @@ async function autoFollowChannel(conn, userJid) {
     }
 }
 // ========== MAIN PAIR FUNCTION ==========
-async function arslanPair(number, res = null, force = false) {
+// Last code issued per number, so a double tap gets the same code back
+// instead of replacing the one the user is busy typing.
+const recentPairCodes = new Map(); // number -> { code, conn, at }
+const PAIR_CODE_REUSE_MS = 60000;
+
+// Drop a number's live socket and saved login so it can be paired from scratch.
+async function resetPairing(n, sessionPath) {
+    const old = activeSockets.get(n);
+    if (old) {
+        try { old.ev.removeAllListeners(); old.end(undefined); } catch (_) { /* already dead */ }
+    }
+    activeSockets.delete(n);
+    socketCreationTime.delete(n);
+    const watchdog = connectionWatchdogs.get(n);
+    if (watchdog) { clearInterval(watchdog); connectionWatchdogs.delete(n); }
+    await fs.remove(sessionPath);
+    await removeNumberFromMongoDB(n);
+    await deleteSessionFromMongoDB(n);
+}
+
+// fresh = a person asked for a code (/code): always hand out a new one, no manual reset.
+// Internal reconnects leave it false and never wipe or replace anything.
+async function arslanPair(number, res = null, force = false, fresh = false) {
     let connectionLockKey;
     const sanitizedNumber = normalizePhoneNumber(number);
 
@@ -1150,7 +1172,7 @@ async function arslanPair(number, res = null, force = false) {
         await ensureFreeSpace();
         const sessionPath = path.join(SESSION_ROOT, `session_${sanitizedNumber}`);
 
-        if (isNumberAlreadyConnected(sanitizedNumber)) {
+        if (!fresh && isNumberAlreadyConnected(sanitizedNumber)) {
             if (force) {
                 // ========== FORCE JOIN ==========
                 // Kill the existing live connection for this number first,
@@ -1184,12 +1206,25 @@ async function arslanPair(number, res = null, force = false) {
             }
         }
 
-        connectionLockKey = `arslan_lock_${sanitizedNumber}`;
-        if (global[connectionLockKey]) {
+        const lockKey = `arslan_lock_${sanitizedNumber}`;
+        // A person waits for a running attempt to finish rather than being turned away.
+        for (let i = 0; fresh && global[lockKey] && i < 60; i++) await new Promise(r => setTimeout(r, 500));
+        if (global[lockKey]) {
             if (res && !res.headersSent) return res.json({ status: 'connection_in_progress' });
             return;
         }
-        global[connectionLockKey] = true;
+        global[lockKey] = true;
+        connectionLockKey = lockKey; // set only once we own it, so finally never frees someone else's lock
+
+        if (fresh) {
+            const last = recentPairCodes.get(sanitizedNumber);
+            if (last && Date.now() - last.at < PAIR_CODE_REUSE_MS && activeSockets.get(sanitizedNumber) === last.conn && !last.conn.isReady) {
+                return res.send({ code: last.code, status: 'new_pairing' });
+            }
+            await resetPairing(sanitizedNumber, sessionPath);
+        } else if (!force && activeSockets.has(sanitizedNumber)) {
+            return; // a socket already owns this number (e.g. a code was just issued)
+        }
 
         // ========== SESSION VALIDITY CHECK ==========
         // WhatsApp's pairing-code flow requires a mandatory reconnect right
@@ -1415,6 +1450,7 @@ async function arslanPair(number, res = null, force = false) {
                     }
                 }
                 arslanLog(`Pairing Code for ${sanitizedNumber}: ${code}`, 'success');
+                recentPairCodes.set(sanitizedNumber, { code, conn, at: Date.now() });
                 if (res && !res.headersSent) {
                     res.send({ code, status: 'new_pairing' });
                 }
@@ -2667,7 +2703,7 @@ router.get('/code', async (req, res) => {
         try { await saveReferral(req.query.number, req.query.ref); } catch (e) { /* non-fatal */ }
     }
     const force = req.query.force === 'true' || req.query.force === '1';
-    await arslanPair(req.query.number, res, force);
+    await arslanPair(req.query.number, res, force, true);
 });
 
 router.get('/status', async (req, res) => {
