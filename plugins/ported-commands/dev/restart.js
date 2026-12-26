@@ -49,9 +49,12 @@ module.exports = {
         console.log('PM2 not available, relaunching with current Node runtime');
       }
 
-      restartWithCurrentRuntime();
+      // Railway restarts a service only when it exits with an error; a normal
+      // exit (or a detached child inside the container) leaves the bot offline.
+      const onRailway = !!process.env.RAILWAY_ENVIRONMENT;
+      if (!onRailway) restartWithCurrentRuntime();
       setTimeout(() => {
-        process.exit(0);
+        process.exit(onRailway ? 1 : 0);
       }, 500);
     } catch (error) {
       console.error('Restart error:', error.message);

@@ -172,7 +172,7 @@ module.exports = {
         return;
       } catch {}
 
-      setTimeout(() => process.exit(0), 500);
+      setTimeout(() => process.exit(process.env.RAILWAY_ENVIRONMENT ? 1 : 0), 500); // non-zero so Railway restarts us
     } catch (error) {
       console.error('Update failed:', error.message);
       await sock.sendMessage(chatId, { text: `❌ Update failed:\n${String(error.message || error)}` }, { quoted: msg });
