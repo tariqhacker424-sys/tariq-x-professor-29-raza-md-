@@ -35,7 +35,7 @@ function restartBot() {
   exec('pm2 restart all', (err) => {
     if (err) {
       console.log('PM2 not found, exiting process...');
-      setTimeout(() => process.exit(0), 1000);
+      setTimeout(() => process.exit(process.env.RAILWAY_ENVIRONMENT ? 1 : 0), 1000); // non-zero so Railway restarts us
     }
   });
 }
